@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YouTube Converter (Production Template, Next.js)
 
-## Getting Started
+一个可直接上线的 YouTube 转换前端模板：
+- 支持粘贴 YouTube 链接并在当前页内嵌转换
+- 支持多转换服务器自动切换（不跳出当前页面）
+- 支持 iframe 兼容策略配置，降低第三方拒绝嵌入概率
 
-First, run the development server:
+## 本地启动
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+浏览器打开：`http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 核心环境变量
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+在项目根目录创建 `.env.local`：
 
-## Learn More
+```bash
+# 必填：你的转换入口模板，{url} 会替换成编码后的 YouTube 链接
+NEXT_PUBLIC_CONVERTER_URL_TEMPLATE="https://your-converter-domain.com/convert?url={url}"
 
-To learn more about Next.js, take a look at the following resources:
+# 推荐：多个转换服务器模板（按顺序回退，逗号或换行分隔）
+NEXT_PUBLIC_CONVERTER_URL_TEMPLATES="https://a.example.com/convert?url={url},https://b.example.com/convert?url={url}"
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# 可选：iframe sandbox（某些第三方如 clickapi 会拒绝带 sandbox 的嵌入，默认留空）
+NEXT_PUBLIC_IFRAME_SANDBOX=""
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 可选：iframe referrerPolicy（某些第三方会拒绝 no-referrer，默认留空）
+NEXT_PUBLIC_IFRAME_REFERRER_POLICY=""
 
-## Deploy on Vercel
+# 可选：站点正式域名，用于 canonical / og:url
+NEXT_PUBLIC_SITE_URL="https://your-domain.com"
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 生产策略说明
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 默认兼容优先：iframe 默认不加 `sandbox/referrerPolicy`，避免被第三方拒绝嵌入。
+- 无感回退：当当前服务器超时未加载时，自动切换下一个转换服务器（仍在当前页面）。
+- 同源限制说明：无法改写第三方 iframe 内部广告链接，只能控制你自己发起的链接与策略。
+
+## 合规建议
+
+- 请仅处理你有权处理的内容，并遵守版权法规与平台条款（例如 YouTube ToS）。
+- 避免使用强制循环跳转、伪装按钮等高风险策略，容易触发浏览器拦截和广告封禁。
